@@ -10,7 +10,7 @@ This repo is connected to a Wix site. That site tracks this repo's default branc
 Before getting started, make sure you have the following things installed:
 * [Git](https://git-scm.com/download)
 * [Node](https://nodejs.org/en/download/), version 14.8 or later.
-* [npm](https://docs.npmjs.com/downloading-and-installing-node-js-and-npm) or [yarn](https://yarnpkg.com/getting-started/install)
+* [npm](https://docs.npmjs.com/downloading-and-installing-node-js-and-npm) (this repo uses npm with `package-lock.json`)
 * An SSH key [added to your GitHub account](https://docs.github.com/en/authentication/connecting-to-github-with-ssh/adding-a-new-ssh-key-to-your-github-account).
 
 To set up your local environment and start coding locally, do the following:
@@ -18,9 +18,14 @@ To set up your local environment and start coding locally, do the following:
 1. Open your terminal and navigate to where you want to store the repo.
 1. Clone the repo by running `git clone <your-repository-url>`.
 1. Navigate to the repo's directory by running `cd <directory-name>`.
-1. Install the repo's dependencies by running `npm install` or `yarn install`.
-1. Install the Wix CLI by running `npm install -g @wix/cli` or `yarn global add @wix/cli`.  
-   Once you've installed the CLI globally, you can use it with any Wix site's repo.
+1. Install the repo's dependencies by running `npm ci` (uses `package-lock.json`; this also runs the `postinstall` step `wix sync-types`). The Wix CLI is included as a dev dependency, so no global install is needed — the commands below use the local CLI via `npm run` / `npx`.
+
+Commands in this repo:
+
+* `npm run dev` — start the Local Editor (`wix dev`)
+* `npm run lint` — lint the codebase with ESLint
+
+There is no `build` or `test` script: this is a Wix Velo site, and publishing happens by pushing to this repo's default branch (`main`), which the connected Wix site tracks (see below), or with `wix publish` from the Wix CLI.
 
 For more information, see [Setting up Git Integration & Wix CLI](https://support.wix.com/en/article/velo-setting-up-git-integration-wix-cli-beta).
 
