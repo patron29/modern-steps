@@ -1,0 +1,59 @@
+# modern-steps — .skills system config.
+# Every value below traces to a real repo file (see `sources`).
+
+project: modern-steps
+version: 0.1.0
+root_index: SKILLS.md
+config: .skills/config.yaml
+
+sources:
+  - SKILLS.md
+  - README.md
+  - package.json
+  - .eslintrc.json
+  - wix.config.json
+  - src/backend/permissions.json
+  - src/pages/README.md
+  - src/backend/README.md
+  - src/public/README.md
+  - .muse/skills/modern-steps/SKILL.md
+  # No CONTRIBUTING.md, no CHANGELOG.md, no docs/ directory, no test config.
+
+paths:
+  rules:
+    - .skills/rules/coding-standards.md
+    - .skills/rules/testing-guidelines.md
+    - .skills/rules/security-rules.md
+  agents:
+    - .skills/agents/code-reviewer.md
+    - .skills/agents/test-generator.md
+    - .skills/agents/refactor-specialist.md
+    - .skills/agents/security-auditor.md
+  prompts:
+    - .skills/prompts/adr-generator.prompt.md
+    - .skills/prompts/bug-analysis.prompt.md
+    - .skills/prompts/skills/modern-steps.md
+  docs:
+    - SKILLS.md
+    - README.md
+    - package.json
+    - src/pages/README.md
+    - src/backend/README.md
+    - src/public/README.md
+
+gates:
+  # Only automated gate is lint; there is no test or build command.
+  - command: npm run lint
+    note: eslint . (plugin:@wix/cli/recommended) — must pass before submitting
+  - command: npm run dev
+    note: Local Editor live-sync preview of touched pages — manual, needs site access
+
+schedules: [] # no jobs.config, no scheduled jobs.
+
+protected:
+  - path: wix.lock
+    rule: Generated ~584 KB lockfile — never hand-edit.
+  - path: src/pages/*.js filenames
+    rule: Never create page files by hand and never rename them — Wix
+      matches files to pages by filename; new pages are created in the
+      Wix editor, then synced down (src/pages/README.md).
