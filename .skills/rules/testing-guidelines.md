@@ -1,55 +1,71 @@
-# Testing guidelines — modern-steps
+# Testing guidelines
 
-There is no test runner and no test file in this repo. Verification is
-`npm run lint` plus a manual Local Editor preview, per `package.json`
-and `README.md`.
+What a change must prove before it is submitted, and how tests are written
+here so that a green run means something.
 
-## Test placement (required)
+## What every change needs
 
-- No test files exist and no runner is configured. Do not add a test
-  framework unasked — the scaffold has zero hand-written code, so the
-  first testing decision (runner, placement) belongs to the owner.
-- Every change ships with `npm run lint` run and reported, plus a Local
-  Editor preview of the touched pages, in the same change.
+- **TG-01** — A change in behaviour ships with a test, in the same change,
+  that fails without it.
+- **TG-02** — A bug fix starts with a test that reproduces the bug. Watch it
+  fail, then fix the code, then watch it pass.
+- **TG-03** — Prove that a new test can fail. Run it against the old code,
+  or break the new code on purpose, and confirm the test notices. A test
+  that cannot fail is worse than no test.
+- **TG-04** — Never delete, skip or weaken a test to get a green run (see
+  AC-12). A skipped test carries, on the line beside it, the reason, who
+  approved it and where it is tracked.
 
-## Runner setup and available mocks
+## What to test
 
-- No test runner, no runner config, no mocks, no coverage tool.
-- Lint config (`.eslintrc.json`): extends `plugin:@wix/cli/recommended`;
-  invoked as `npm run lint` (`eslint .`).
-- Preview setup: `npm run dev` (`wix dev`) starts the Local Editor
-  live-sync; needs the global `@wix/cli` install and site access
-  (file: `README.md`).
+- **TG-05** — Test behaviour through the interface callers use. Do not
+  assert on private functions, internal call order or log lines.
+- **TG-06** — Cover the ways it goes wrong, not only the way it goes right:
+  invalid input, missing permission, not found, conflict, timeout, partial
+  failure, and the same request arriving twice.
+- **TG-07** — Test the edges of every range: empty, one, the maximum, one
+  past the maximum; the first and last day; zero and negative amounts.
+- **TG-08** — A change to anything that moves money, deletes data or grants
+  access needs a test for the failure in the middle: what state is left when
+  step two of three fails?
 
-## What to cover per area
+## How to write them
 
-- Page logic: each touched page's `$w.onReady` behavior exercised in
-  the Local Editor (element wiring, states, error paths).
-- Backend (when the first `.jsw` lands): each function invoked through
-  its real caller with allowed and denied identities per
-  `src/backend/permissions.json`.
-- Permissions: any `permissions.json` edit re-verified against the
-  per-function table in `src/backend/README.md`.
-- Never publish from the CLI unasked; preview only.
+- **TG-09** — Tests are deterministic. No real network, no real clock, no
+  randomness without a seed, no dependence on the order tests run in or on
+  what another test left behind.
+- **TG-10** — Replace only what you do not own: the network, time, payment
+  and email providers. Prefer a small fake that behaves like the real thing
+  over a mock that records calls. Whatever a fake returns must match what
+  the real service returns, including its error shape.
+- **TG-11** — Name a test for the behaviour and the condition: "declines the
+  booking when the card hold has lapsed", not "test capture 3".
+- **TG-12** — One reason to fail per test. Arrange, act, assert, in that
+  order, with the assertion on the outcome that matters.
+- **TG-13** — Test data is invented. Never real customer data, never a real
+  credential, never production identifiers.
 
-## Baseline
+## Kinds of tests
 
-- Lint baseline is unrecorded: run `npm run lint` before the first
-  change and record the result as the new baseline. Code baseline
-  (verified Dec 12, 2026): all 20 `src/pages/*.js` files are the
-  identical default stub — zero custom logic, nothing to regress yet.
-- Keep the lint gate green — do not add eslint-disable comments to
-  make a run pass without calling each one out in the change report.
+- **TG-14** — A unit test exercises one module with its neighbours faked.
+  An integration test runs real modules together across a whole flow.
+  Critical flows have at least one integration test, because unit tests with
+  canned answers cannot see how modules disagree.
+- **TG-15** — Extend the existing test harness. Do not add a second
+  framework, runner or style of fake without a decision record.
 
-## Integration tests
+## Running and reporting
 
-- None exist. The closest equivalent is the Local Editor end-to-end
-  pass: `npm run dev`, exercise the touched pages, sync design changes
-  back to the IDE (per `README.md`). Do not add a second harness
-  without an owner decision.
+- **TG-16** — Run the whole suite before submitting, not only the tests you
+  touched.
+- **TG-17** — Report the real numbers: how many ran, passed, failed and were
+  skipped. A failure that predates your change is named, not hidden (see
+  AC-13).
+- **TG-18** — Coverage is a floor, not a goal. Do not write tests that
+  execute code without asserting anything in order to raise a number.
 
-## Skipped-test policy
+## This project's test setup
 
-- Not applicable: no tests exist, so there is nothing to skip. If the
-  Local Editor preview cannot be run for a change (no site access),
-  say so in the change report rather than silently omitting it.
+- **TG-19** — There are no tests and no test runner; adding one is the owner's
+  decision. Run the lint gate and check the page in the Local Editor
+  (`npm run dev`). Without access to the Wix site, report that as not checked.
