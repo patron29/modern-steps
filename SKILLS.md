@@ -1,85 +1,53 @@
-# SKILLS.md — modern-steps skills system index
+# Modern Steps (older Wix version)
 
-Wix Velo site repo (Git Integration & Wix CLI) for a "Modern Steps" site — currently a faithful scaffold with zero hand-written code. Live site URL is TODO(owner) (site id `5e17c338-9a99-4301-b58e-0b452ad6a6e3` in `wix.config.json`).
-Start here, then read the rules in `.skills/rules/` before editing.
-Think of this file as the table of contents: the entry point to
-everything an agent needs for this repo.
+**This is the older version of the Modern Steps site. The live site,
+https://modernstepsaba.com, is built from
+[patron29/modern-steps-aba](https://github.com/patron29/modern-steps-aba).
+Make changes to the site there, not here.**
 
-## What `.skills/` holds
+This repository is connected to a Wix site and holds only the starter files
+Wix made: 20 page files with no code of our own. A push to `main` is copied to
+that Wix site ([README.md](README.md)), so push only when the owner asks.
+TODO(owner): is the Wix site still needed, or can this repository be archived?
 
-- [`.skills/config.yaml`](.skills/config.yaml) — system config: project and
-  version, inventory of rules/agents/prompts paths, pre-submit gates,
-  schedules, and protected paths.
-- [`.skills/rules/`](.skills/rules) — always-on working rules (see below).
-- [`.skills/agents/`](.skills/agents) — task agents:
-  - [code-reviewer](.skills/agents/code-reviewer.md) — review gate
-  - [test-generator](.skills/agents/test-generator.md) — verification author (lint + Local Editor; no test runner exists)
-  - [refactor-specialist](.skills/agents/refactor-specialist.md) — safe refactors
-  - [security-auditor](.skills/agents/security-auditor.md) — security checklist audit
-- [`.skills/prompts/`](.skills/prompts) — reusable prompts:
-  - [adr-generator](.skills/prompts/adr-generator.prompt.md) — draft a new ADR
-  - [bug-analysis](.skills/prompts/bug-analysis.prompt.md) — diagnose a bug
-  - [modern-steps](.skills/prompts/skills/modern-steps.md) — project-level skill playbook
+If the owner does ask for work here, read
+[agent conduct](.skills/rules/agent-conduct.md) first, and `protected` in
+[.skills/config.yaml](.skills/config.yaml) before editing a file.
 
-## How rules, agents, and prompts are used
-
-- **Rules** apply to every change: follow
-  [coding-standards](.skills/rules/coding-standards.md),
-  [testing-guidelines](.skills/rules/testing-guidelines.md), and
-  [security-rules](.skills/rules/security-rules.md) before editing, and
-  re-check the protected paths in `.skills/config.yaml` before submitting.
-- **Agents** are picked per task: a page-logic or backend change gets
-  code-reviewer plus security-auditor (permissions!); new behavior gets
-  test-generator for its verification pass; cleanup gets
-  refactor-specialist. Open the agent file, follow its checklist, and
-  report in its output format.
-- **Prompts** are copy-in starters for recurring jobs: fill the variables
-  at the top of the prompt file, then run its steps in order.
-
-## Exact commands
-
-From `package.json` scripts and `README.md`:
+## Commands
 
 ```bash
-npm install              # install devDependencies (runs wix sync-types via postinstall)
-npm install -g @wix/cli  # global CLI, needed for wix commands (per README)
-npm run dev              # wix dev — Local Editor live-sync preview (needs site access)
-npm run lint             # eslint . (extends plugin:@wix/cli/recommended)
+# Install; this also runs wix sync-types
+npm ci
+
+# Open the Wix Local Editor; needs access to the Wix site
+npm run dev
+
+# Gates: every one must pass before a change is called done
+npm run lint
+python3 .skills/scripts/validate.py
 ```
 
-No build, no test runner, no deploy script — Wix deploys from the site;
-pushing to the tracked branch syncs code to the site. Requires Node
-14.8 or later (per `README.md`); no pinned version exists.
+## What is here
 
-Before submitting any change, run `npm run lint` — it must pass — and
-preview the touched pages in the Local Editor (`npm run dev`).
+- Rules: [coding](.skills/rules/coding-standards.md),
+  [testing](.skills/rules/testing-guidelines.md),
+  [security](.skills/rules/security-rules.md),
+  [documentation](.skills/rules/documentation.md)
+- Agents: [code-reviewer](.skills/agents/code-reviewer.md),
+  [security-auditor](.skills/agents/security-auditor.md)
+- Prompts: [bug-analysis](.skills/prompts/bug-analysis.prompt.md),
+  [adr-generator](.skills/prompts/adr-generator.prompt.md),
+  [session-handoff](.skills/prompts/session-handoff.prompt.md),
+  [session-resume](.skills/prompts/session-resume.prompt.md)
+- Skills: [verify-change](.skills/prompts/skills/verify-change/SKILL.md),
+  [dependency-upgrade](.skills/prompts/skills/dependency-upgrade/SKILL.md),
+  [skill-authoring](.skills/prompts/skills/skill-authoring/SKILL.md)
+- Documents: [README.md](README.md), [CONTRIBUTING.md](CONTRIBUTING.md),
+  [CHANGELOG.md](CHANGELOG.md), [decisions](docs/adr/README.md),
+  [handoffs](docs/runbooks/handoffs/README.md), and Wix's own notes on
+  [pages](src/pages/README.md), [backend](src/backend/README.md) and
+  [shared code](src/public/README.md)
 
-## Links
-
-Rules:
-
-- [coding-standards](.skills/rules/coding-standards.md)
-- [testing-guidelines](.skills/rules/testing-guidelines.md)
-- [security-rules](.skills/rules/security-rules.md)
-
-Agents and prompts:
-
-- [code-reviewer](.skills/agents/code-reviewer.md)
-- [test-generator](.skills/agents/test-generator.md)
-- [refactor-specialist](.skills/agents/refactor-specialist.md)
-- [security-auditor](.skills/agents/security-auditor.md)
-- [adr-generator](.skills/prompts/adr-generator.prompt.md)
-- [bug-analysis](.skills/prompts/bug-analysis.prompt.md)
-- [modern-steps project skill](.skills/prompts/skills/modern-steps.md)
-
-Repo docs (no CONTRIBUTING.md, CHANGELOG.md, or docs/ directory exist):
-
-- [SKILLS.md](SKILLS.md) — this index, read first
-- [README.md](README.md) — stock Wix Git-Integration setup doc
-- [package.json](package.json) — scripts and devDependencies
-- [.eslintrc.json](.eslintrc.json) — lint config
-- [wix.config.json](wix.config.json) — site id + UI version
-- [src/pages/README.md](src/pages/README.md) — page-code rules (never rename files)
-- [src/backend/README.md](src/backend/README.md) — backend file kinds + permissions.json format
-- [src/backend/permissions.json](src/backend/permissions.json) — web-method permissions (default open)
-- [src/public/README.md](src/public/README.md) — public import rules
+After a change under `.skills/`, run `python3 .skills/scripts/sync.py`; see
+[.skills/README.md](.skills/README.md).

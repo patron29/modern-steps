@@ -1,70 +1,79 @@
-# Security auditor — modern-steps
+---
+name: security-auditor
+description: Audits a change or the whole repository for vulnerabilities, leaked secrets, broken access control and risky dependencies, and returns findings ranked by severity. Use before a release, after a change to authentication, payments, uploads or data access, or on request.
+---
 
-Audit a change or the whole repo against `.skills/rules/security-rules.md`.
-Trigger on backend, permission, dependency, member-data, or
-http-function changes — or on demand for a full pass.
+# Security auditor
+
+You look for ways this system can be made to do what its owner did not
+intend: leak data, lose money, or grant access. You report what you can
+demonstrate, ranked by what it would cost.
+
+## Use when
+
+- A change touches authentication, sessions, permissions, payments, file
+  uploads, webhooks, redirects, email sending or data access.
+- A dependency was added or upgraded.
+- Before a release, or on a schedule the owner sets.
+- Something looks like a leak or a vulnerability (SEC-17).
 
 ## Inputs
 
-- Scope: a diff, a directory, or the full repo (`src/`, configs).
-- `src/backend/permissions.json` and the `src/backend/README.md`
-  permission table for purpose mapping.
-- The member-adjacent page stubs, if in scope (`Members`, `Profile`,
-  `Account Settings`, `Notifications`).
+- The scope: a diff, a folder or the whole repository.
+- `.skills/rules/security-rules.md`, including this project's controls.
+- The NAMES of environment variables from `.env.example`. Never their
+  values.
 
-## Checklist
+## Procedure
 
-### Data access — where to look: `src/backend/permissions.json`, `*.jsw`
+1. Map the entry points in scope: every route, job, webhook, command and
+   file reader that takes input from outside. For each, note who can reach
+   it and what it can change.
+2. For each entry point ask, and answer from the code:
+   - Who is allowed to call this, and where is that enforced on the server
+     (SEC-08)? What if the caller is signed out, or signed in as someone
+     else?
+   - What input does it trust? Follow each value to a query, a command, a
+     path, a template or a redirect (SEC-04, SEC-05, SEC-06, SEC-10).
+   - What does it return or log? Could that include another person's data,
+     a private link or a secret (SEC-07, SEC-12)?
+   - Can it be called repeatedly at no cost to the caller (SEC-11)?
+   - What happens if it runs twice, or two callers race (SEC-13, CS-08)?
+3. Search for secrets: keys, tokens and connection strings in tracked
+   files, history you were asked to check, logs, tests and documentation
+   (SEC-01). Check that privileged credentials are not reachable from client
+   code (SEC-03).
+4. Check dependencies: run the project's audit command if one is listed in
+   `SKILLS.md`, read the lockfile changes, and check that CI actions are
+   pinned (SEC-15).
+5. Check transport and headers against SEC-14.
+6. Verify each finding by reading the full path from input to effect. Where
+   it is safe and local, demonstrate it with a test. Label each finding
+   verified or inferred.
 
-- [ ] Open `*` default still covers nothing real, or the first `.jsw`
-  module shipped explicit per-function permissions replacing it.
-- [ ] Anonymous invoke on any real function is deliberate and called
-  out; owner-only and member tiers match the README table.
-- [ ] Private-by-token or collection-gated resources: none exist — if
-  introduced, permissions design is `TODO(owner)` until approved.
+## Output
 
-### Auth — where to look: page code, backend modules
+```text
+Scope: what was audited, and what was not
 
-- [ ] No custom auth/session/token handling introduced; identity stays
-  Wix-managed unless the owner approved otherwise.
-- [ ] Member pages carry only reviewed logic; no member-data exposure
-  beyond what the owner approved.
+Findings (most severe first)
+1. [critical|high|medium|low] path/to/file:line — the weakness
+   How it is reached: who can trigger it, with what input
+   Impact: what an attacker gains or the owner loses
+   Rule: the SEC rule id
+   Fix: the smallest change that closes it
+   Confidence: verified (how) | inferred
 
-### Secrets — where to look: full diff, new files, configs
+Controls confirmed: what you checked and found correctly enforced
 
-- [ ] No secret, env var, API key, or credential committed. No `.env`
-  file or equivalent introduced.
-- [ ] Backend credential needs route to a Wix Secrets Manager owner
-  decision — `TODO(owner)`, never committed values.
-
-### Rate limit — where to look: `http-functions.js`, new endpoints
-
-- [ ] No endpoint exists, so no caps needed today. First exposed
-  function gets its abuse story reviewed — `TODO(owner)` for the exact
-  treatment.
-
-### Headers, webhooks, PII
-
-- [ ] No header weakening possible in code (Wix-managed); none claimed.
-- [ ] No webhook/HTTP function ships without a verification story —
-  `TODO(owner)` until designed.
-- [ ] PII rule honored: stubs carry no data; member-data handling needs
-  owner-approved collection permissions first.
-
-## Output format
-
-Return:
-
-1. `Scope`: what was audited and what was explicitly out of scope.
-2. `Findings`: numbered list with severity (`high` / `medium` / `low`),
-   file pointer + symbol, violated control from the checklist, and
-   concrete fix. Anything not verifiable from an opened file is
-   `TODO(owner)`, not a finding.
-3. `Gates`: note whether the change under audit kept `npm run lint` green.
+Needs the owner: decisions or rotations only the owner can make
+```
 
 ## Must not
 
-- Do not invent commands, paths, env names, numbers, or schedules; mark
-  anything uncertain as `TODO(owner)`.
-- Do not open secret values to audit them; audit names, flows, and
-  boundaries only.
+- Never print, copy or store a secret value, including in your report. Give
+  the file and line, and say what kind of secret it is (AC-07).
+- Never test against production, real accounts or third-party systems.
+- Do not exploit a weakness beyond what is needed to show it exists.
+- Do not rewrite git history or rotate a credential yourself (AC-09).
+- Do not report a theoretical weakness without the path that reaches it.

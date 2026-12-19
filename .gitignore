@@ -9,3 +9,9 @@ node_modules/
 .idea/
 .wix/
 jsconfig.json
+
+# Assistant settings that belong to one machine
+.claude/settings.local.json
+
+# Python caches left by the skills validator
+__pycache__/
