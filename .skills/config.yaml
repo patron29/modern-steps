@@ -42,9 +42,11 @@ paths:
     - src/public/README.md
 
 gates:
-  # Only automated gate is lint; there is no test or build command.
+  # Automated gates are lint and tests; there is no build command.
   - command: npm run lint
     note: eslint . (plugin:@wix/cli/recommended) — must pass before submitting
+  - command: npm test
+    note: node --test with 100% coverage of src/ - must pass before submitting
   - command: npm run dev
     note: Local Editor live-sync preview of touched pages — manual, needs site access
 

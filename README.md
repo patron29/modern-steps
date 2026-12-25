@@ -24,8 +24,9 @@ Commands in this repo:
 
 * `npm run dev` — start the Local Editor (`wix dev`)
 * `npm run lint` — lint the codebase with ESLint
+* `npm test`: run the tests in `test/` with Node's own test runner (Node 22 or later). They load every page file with a stand-in for Wix's `$w` and check `permissions.json`. A page that starts using elements needs its own test. CI runs lint and tests on every pull request.
 
-There is no `build` or `test` script: this is a Wix Velo site, and publishing happens by pushing to this repo's default branch (`main`), which the connected Wix site tracks (see below), or with `wix publish` from the Wix CLI.
+There is no `build` script: this is a Wix Velo site, and publishing happens by pushing to this repo's default branch (`main`), which the connected Wix site tracks (see below), or with `wix publish` from the Wix CLI.
 
 For more information, see [Setting up Git Integration & Wix CLI](https://support.wix.com/en/article/velo-setting-up-git-integration-wix-cli-beta).
 

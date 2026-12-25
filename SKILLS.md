@@ -13,7 +13,7 @@ everything an agent needs for this repo.
 - [`.skills/rules/`](.skills/rules) — always-on working rules (see below).
 - [`.skills/agents/`](.skills/agents) — task agents:
   - [code-reviewer](.skills/agents/code-reviewer.md) — review gate
-  - [test-generator](.skills/agents/test-generator.md) — verification author (lint + Local Editor; no test runner exists)
+  - [test-generator](.skills/agents/test-generator.md): verification author (lint, `npm test`, Local Editor)
   - [refactor-specialist](.skills/agents/refactor-specialist.md) — safe refactors
   - [security-auditor](.skills/agents/security-auditor.md) — security checklist audit
 - [`.skills/prompts/`](.skills/prompts) — reusable prompts:
@@ -45,13 +45,14 @@ npm install              # install devDependencies (runs wix sync-types via post
 npm install -g @wix/cli  # global CLI, needed for wix commands (per README)
 npm run dev              # wix dev — Local Editor live-sync preview (needs site access)
 npm run lint             # eslint . (extends plugin:@wix/cli/recommended)
+npm test                 # node --test, loads every page with a fake $w (Node 22+)
 ```
 
-No build, no test runner, no deploy script — Wix deploys from the site;
+No build, no deploy script: Wix deploys from the site;
 pushing to the tracked branch syncs code to the site. Requires Node
 14.8 or later (per `README.md`); no pinned version exists.
 
-Before submitting any change, run `npm run lint` — it must pass — and
+Before submitting any change, run `npm run lint` and `npm test` (both must pass) and
 preview the touched pages in the Local Editor (`npm run dev`).
 
 ## Links
